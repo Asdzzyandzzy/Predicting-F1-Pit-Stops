@@ -1,0 +1,46 @@
+{
+  "experiment_id": "20260513_023310_lgbm_basic_tune4_neighbor",
+  "feature_version": "basic_freq_v1",
+  "model_type": "lightgbm",
+  "model_params": {
+    "n_estimators": 1600,
+    "learning_rate": 0.028,
+    "num_leaves": 48,
+    "min_child_samples": 110,
+    "subsample": 0.86,
+    "colsample_bytree": 0.88,
+    "reg_lambda": 10.0,
+    "reg_alpha": 0.5
+  },
+  "cv_strategy": "group_race_year",
+  "cv_score": 0.9330854080245659,
+  "fold_scores": [
+    0.9315460198100277,
+    0.9286448204879741,
+    0.9434054814691621,
+    0.9344510114937447,
+    0.9250927141814682
+  ],
+  "fold_std": 0.006217626721627629,
+  "seed": 42,
+  "high_risk_features": false,
+  "submission_path": "outputs/submissions/submission.csv",
+  "best_submission_path": "outputs/submissions/best_submission.csv",
+  "oof_path": "outputs/oof/20260513_023310_lgbm_basic_tune4_neighbor_oof.csv",
+  "multiseed_experiment_ids": [
+    "20260513_023723_lgbm_tune4_multiseed_42",
+    "20260513_023837_lgbm_tune4_multiseed_2024",
+    "20260513_023951_lgbm_tune4_multiseed_3407",
+    "20260513_024109_lgbm_tune4_multiseed_777",
+    "20260513_024227_lgbm_tune4_multiseed_10086"
+  ],
+  "multiseed_scores": [
+    0.9330854080245659,
+    0.9328836508175922,
+    0.9328009436372651,
+    0.9327801500694408,
+    0.9327940307917569
+  ],
+  "multiseed_submission_path": "outputs/submissions/best_multiseed.csv",
+  "final_selection_reason": "最终使用低风险 GroupKFold 最佳配置的多 seed 平均；StratifiedKFold 仅作为过乐观诊断，不参与最终模型选择。"
+}

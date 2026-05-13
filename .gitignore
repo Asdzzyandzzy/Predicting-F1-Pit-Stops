@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local runtime/download attempts
+.runtime/
+
+# Kaggle raw data is kept at repo root; avoid committing duplicate copied data.
+project/data/*.csv
+
+# Heavy experiment artifacts. Keep final submissions explicitly below.
+project/outputs/models/
+project/outputs/oof/
+project/outputs/logs/
+project/outputs/submissions/*.csv
+!project/outputs/submissions/submission.csv
+!project/outputs/submissions/best_submission.csv
+!project/outputs/submissions/best_multiseed.csv
+!project/outputs/submissions/conservative_submission.csv
