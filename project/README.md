@@ -1,27 +1,40 @@
 # Project Notes
 
-这是项目代码目录。根目录的 `README.md` 面向 GitHub 首页展示；本文件只保留运行说明和模块说明。
+This folder contains the actual experiment code. I kept the scripts split by responsibility so I can rerun or change one part without turning everything into a notebook.
 
-## 运行命令
+## Main files
 
-```powershell
-cd project
-& 'C:\Users\zhouz\AppData\Local\Programs\Python\Python310\python.exe' run_experiment.py --config baseline_lgbm_group
-& 'C:\Users\zhouz\AppData\Local\Programs\Python\Python310\python.exe' run_experiment.py --all
+- `run_experiment.py`: experiment entry point. Reads data, builds features, trains folds, writes OOF and submission files.
+- `features.py`: feature engineering. Most features are based on lap position, tyre life, race progress, and categorical frequency.
+- `models.py`: model wrappers for LightGBM, XGBoost, CatBoost, and sklearn checks.
+- `validation.py`: CV logic. The main split is `Race + Year` grouped CV.
+- `submit.py`: final submission writer and format checker.
+- `utils.py`: small helpers for logging, JSON, seeds, and submission validation.
+
+## Current best run
+
+The current best config is stored in:
+
+```text
+best_config.json
 ```
 
-最终提交文件固定输出到：
+The final file to submit is:
 
 ```text
 outputs/submissions/submission.csv
 ```
 
-## 模块说明
+## Running
 
-- `run_experiment.py`：主实验入口，负责读取数据、特征、训练、评估和保存结果。
-- `features.py`：特征工程，包括基础业务特征、频率编码、组统计和 OOF target encoding。
-- `models.py`：模型训练，支持 LightGBM、XGBoost、CatBoost 和 sklearn sanity check。
-- `validation.py`：交叉验证策略，默认优先使用 `Race + Year` 分组验证。
-- `submit.py`：提交文件生成和格式检查。
-- `utils.py`：日志、随机种子、JSON、提交检查等通用工具。
+```powershell
+cd project
+& 'C:\Users\zhouz\AppData\Local\Programs\Python\Python310\python.exe' run_experiment.py --config baseline_lgbm_group
+```
+
+The full experiment history is in:
+
+```text
+experiment_log.md
+```
 

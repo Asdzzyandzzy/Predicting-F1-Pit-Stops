@@ -1,77 +1,79 @@
 # Predicting F1 Pit Stops
 
-Kaggle Playground Series S6E5 - Predicting F1 Pit Stops 的本地实验项目。项目目标是预测下一圈是否进站，并生成可直接上传 Kaggle 的 `submission.csv`。
+This repository contains my work for Kaggle Playground Series S6E5, **Predicting F1 Pit Stops**. The task is to predict whether a driver will pit on the next lap.
 
-## 当前结果
+I treated this as a small modeling project rather than a one-shot notebook: set up a repeatable experiment pipeline, compared validation strategies, kept OOF predictions, and used the final script to generate a submission file.
 
-- 任务类型：二分类
-- 目标列：`PitNextLap`
-- 最终验证策略：`Race + Year` 的 `GroupKFold`
-- 最佳单 seed OOF AUC：`0.933085`
-- 最终提交：五个 LightGBM seed 的测试预测平均
-- 最终文件：`project/outputs/submissions/submission.csv`
+## Result
 
-普通 `StratifiedKFold` 的分数明显更高，但它会把同一比赛中的相似样本混到训练和验证两边，因此这里只把它作为过乐观诊断，不用于最终模型选择。
+My current best local validation setup is a `Race + Year` grouped CV. I used this as the main score because rows from the same race are strongly related, and random folds looked too optimistic.
 
-## 项目结构
+| Item | Value |
+| --- | --- |
+| Target | `PitNextLap` |
+| Metric used locally | ROC AUC |
+| Main CV | `GroupKFold` by `Race + Year` |
+| Best single-seed OOF AUC | `0.933085` |
+| Final submission | average of 5 LightGBM seeds |
+
+Final submission file:
+
+```text
+project/outputs/submissions/submission.csv
+```
+
+## What I Tried
+
+The strongest setup so far is fairly simple:
+
+- Basic race/lap/tyre features
+- Frequency encoding for categorical columns
+- LightGBM with stronger regularization
+- Five-seed averaging for the final test prediction
+
+I also tried group-level statistics, XGBoost, CatBoost, and OOF target encoding. They did not beat the simpler LightGBM setup under grouped CV. Random `StratifiedKFold` gave a much higher score, but I did not use it for model selection because it likely leaks race-level structure across folds.
+
+## Repository Layout
 
 ```text
 project/
-├── best_config.json
-├── experiment_log.md
+├── run_experiment.py
 ├── features.py
 ├── models.py
-├── README.md
-├── run_experiment.py
+├── validation.py
 ├── submit.py
 ├── utils.py
-├── validation.py
-└── outputs/
-    └── submissions/
-        ├── submission.csv
-        ├── best_submission.csv
-        ├── best_multiseed.csv
-        └── conservative_submission.csv
+├── experiment_log.md
+├── best_config.json
+└── outputs/submissions/
+    ├── submission.csv
+    ├── best_submission.csv
+    ├── best_multiseed.csv
+    └── conservative_submission.csv
 ```
 
-## 本地运行
+## Reproduce
 
-先把 Kaggle 下载的 `train.csv`、`test.csv`、`sample_submission.csv` 放在仓库根目录，或者复制到 `project/data/`。
+Place the competition files in the repository root:
+
+```text
+train.csv
+test.csv
+sample_submission.csv
+```
+
+Then run:
 
 ```powershell
 cd project
 & 'C:\Users\zhouz\AppData\Local\Programs\Python\Python310\python.exe' run_experiment.py --config baseline_lgbm_group
 ```
 
-运行完成后会生成：
+The scripts copy/read the data, run CV, save OOF files locally, and write the final submission.
 
-```text
-project/outputs/submissions/submission.csv
-```
+## Notes on Data and Artifacts
 
-## 为什么不直接提交大文件
+I did not keep raw Kaggle data, model binaries, or OOF files in normal Git history. They make the repository slow to clone and are easy to regenerate locally. The repo keeps the code, configs, logs, and final submission files.
 
-GitHub 普通 Git 仓库适合放代码、配置、日志摘要和最终小型产物，不适合放大量模型、OOF、原始数据和中间提交文件。这些文件会让 clone/push 变慢，也容易触发 GitHub 的大文件限制。
+For large artifacts, see [docs/large_files.md](docs/large_files.md).
 
-本仓库已通过 `.gitignore` 忽略：
-
-- Python 缓存
-- 本地运行时下载
-- 重复的 `project/data/*.csv`
-- 模型文件
-- OOF 文件
-- 历史实验 submission
-
-保留在 GitHub 上的提交文件只有最终版本，方便直接查看和下载。
-
-## 大文件上传建议
-
-如果一定要把大文件放到 GitHub，优先级建议如下：
-
-1. **GitHub Releases**：适合模型文件、OOF、完整实验包、数据压缩包。不会污染 Git 历史，下载也直观。
-2. **Git LFS**：适合需要和代码一起版本化的大文件，例如固定模型权重或较大的特征文件。
-3. **外部数据源**：Kaggle Dataset、Google Drive、OneDrive、Hugging Face Dataset 更适合竞赛原始数据和多轮实验产物。
-
-对这个项目来说，我建议：代码和最终 submission 放 GitHub；原始数据从 Kaggle 获取；模型和 OOF 如果要共享，用 GitHub Release 或 Kaggle Dataset。
-
-更具体的命令见 [docs/large_files.md](docs/large_files.md)。
