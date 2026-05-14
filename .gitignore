@@ -5,6 +5,11 @@ __pycache__/
 # Local runtime/download attempts
 .runtime/
 
+# Kaggle raw data at repository root. Keep local copies, do not commit them.
+/train.csv
+/test.csv
+/sample_submission.csv
+
 # Kaggle raw data is kept at repo root; avoid committing duplicate copied data.
 project/data/*.csv
 
