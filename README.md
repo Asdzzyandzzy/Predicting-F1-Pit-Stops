@@ -74,3 +74,4 @@ GitHub 普通 Git 仓库适合放代码、配置、日志摘要和最终小型�
 
 对这个项目来说，我建议：代码和最终 submission 放 GitHub；原始数据从 Kaggle 获取；模型和 OOF 如果要共享，用 GitHub Release 或 Kaggle Dataset。
 
+更具体的命令见 [docs/large_files.md](docs/large_files.md)。
